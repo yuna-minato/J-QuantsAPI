@@ -303,11 +303,11 @@ const fetchStockPrices = async () => {
                     :key="price.date"
                 >
                     <td>{{ formatDate(price.date) }}</td>
-                    <td>{{ price.open }}</td>
-                    <td>{{ price.high }}</td>
-                    <td>{{ price.low }}</td>
-                    <td>{{ price.close }}</td>
-                    <td>{{ price.volume }}</td>
+                    <td>{{ price.open.toLocaleString() }}</td>
+                    <td>{{ price.high.toLocaleString() }}</td>
+                    <td>{{ price.low.toLocaleString() }}</td>
+                    <td>{{ price.close.toLocaleString() }}</td>
+                    <td>{{ price.volume.toLocaleString() }}</td>
                 </tr>
             </tbody>
         </table>

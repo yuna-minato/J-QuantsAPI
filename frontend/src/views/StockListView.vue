@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
+// 銘柄データ
 const stocks = ref([])
 
 // エラーメッセージ
@@ -19,6 +20,7 @@ const fetchStocks = async () => {
     const data = await response.json()
 
     stocks.value = data
+    // SpringBootが停止しているときなど
   } catch (error) {
     console.error('銘柄取得エラー:', error)
 
@@ -46,6 +48,7 @@ const totalPages = computed(() => {
     return Math.ceil(filteredStocks.value.length / pageSize)
 })
 
+// 指定ページへのジャンプ
 const pageInput = ref(1)
 
 const goToPage = () => {
@@ -76,7 +79,7 @@ const nextPage = () => {
 // 検索入力値
 const searchText = ref('')
 
-// 実際に検索する文字
+// 実際に検索する文字（検索ボタンを押した時点での検索条件）
 const searchKeyword = ref('')
 
 // 検索
@@ -88,6 +91,7 @@ const searchStocks = () => {
 
 // 絞り込み処理
 const filteredStocks = computed(() => {
+    // 検索文字が空の場合は全銘柄
     if (searchKeyword.value === '') {
         return stocks.value
     }
@@ -103,6 +107,7 @@ const clearSearch = () => {
     pageInput.value = 1
 }
 
+// 画面表示時にAPIを呼ぶ（銘柄一覧画面を開いたら自動でfetchStocks()を実行する）
 onMounted(() => {
   fetchStocks()
 })
@@ -158,7 +163,9 @@ onMounted(() => {
         </thead>
 
         <tbody>
-            <tr v-for="stock in displayedStocks" :key="stock.code">
+            <tr v-for="stock in displayedStocks" 
+                :key="stock.code"
+            >
                 <td>
                     <RouterLink
                     class="stock-code-link"
