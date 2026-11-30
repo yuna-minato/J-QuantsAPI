@@ -84,9 +84,17 @@ const searchKeyword = ref('')
 
 // 検索
 const searchStocks = () => {
+    errorMessage.value = ''
+
     searchKeyword.value = searchText.value
     currentPage.value = 1
     pageInput.value = 1
+
+    if (
+        searchText.value !== '' && filteredStocks.value.length === 0
+    ) {
+        errorMessage.value = '検索に一致する銘柄が存在しません'
+    }
 }
 
 // 絞り込み処理
@@ -105,6 +113,7 @@ const clearSearch = () => {
     searchKeyword.value = ''
     currentPage.value = 1
     pageInput.value = 1
+    errorMessage.value = ''
 }
 
 // 画面表示時にAPIを呼ぶ（銘柄一覧画面を開いたら自動でfetchStocks()を実行する）
