@@ -30,16 +30,14 @@ const route = useRoute()
 const code = route.params.code
 const coName = route.query.coName
 
-// 入力された取得開始日・取得終了日
-const startDate = ref('')
-const endDate = ref('')
-
-// 日付の表示方法変換
+// 日付の表示方法変換（画面表示用）
 const formatDate = (date) => {
-    return date.replaceAll('-', '/')
+    const [year, month, day] = date.split('-')
+
+    return `${year}/${Number(month)}/${Number(day)}`
 }
 
-// Dateをyyyy-MM-dd形式へ変換
+// Dateをyyyy-MM-dd形式へ変換（内部処理用）
 const toDateString = (date) => {
     const year = date.getFullYear()
     const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -59,6 +57,16 @@ const maxDate = new Date()
 maxDate.setDate(maxDate.getDate() - 12 * 7)
 
 const maxDateString = toDateString(maxDate)
+
+// 開始日の初期値（取得可能な最新日の１か月前）
+const defaultStartDate = new Date(maxDate)
+defaultStartDate.setMonth(defaultStartDate.getMonth() - 1)
+
+const defaultStartDateString = toDateString(defaultStartDate)
+
+// 初期値を設定
+const startDate = ref(defaultStartDateString)
+const endDate = ref(maxDateString)
 
 // エラーメッセージ
 const errorMessage = ref('')
