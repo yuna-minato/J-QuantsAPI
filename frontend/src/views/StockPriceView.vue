@@ -77,9 +77,86 @@ const availablePeriodText = `${formatDate(minDateString)} ～ ${formatDate(maxDa
 // Spring Bootから取得した四本値
 const stockPrices = ref([])
 
+// 現在表示している月のページ
+const currentPage = ref(1)
+
+// 移動先ページ
+const pageInput = ref(1)
+
+// 四本値を年月ごとにグループ分け
+const monthlyStockPrices = computed(() => {
+    const groups = {}
+
+    stockPrices.value.forEach(price => {
+        const yearMonth = price.date.substring(0, 7)
+
+        if (!groups[yearMonth]) {
+            groups[yearMonth] = []
+        }
+
+        groups[yearMonth].push(price)
+    })
+    
+    return Object.entries(groups).map(([yearMonth, prices]) => ({
+        yearMonth,
+        prices
+    }))
+})
+
+// 指定したページへ移動
+const goToPage = () => {
+    const page = Number(pageInput.value)
+
+    if (page >= 1 && page <= totalPages.value) {
+        currentPage.value = page
+        pageInput.value = page
+    }
+}
+
+// 月ごとの総ページ数
+const totalPages = computed(() => {
+    return monthlyStockPrices.value.length
+})
+
+// 現在のページに表示する１か月分
+const displayedStockPrices = computed(() => {
+    const currentMonth = monthlyStockPrices.value[currentPage.value - 1]
+
+    return currentMonth ? currentMonth.prices : []
+})
+
+// 現在表示している年月
+const displayedYearMonth = computed(() => {
+    const currentMonth = monthlyStockPrices.value[currentPage.value - 1]
+
+    if (!currentMonth) {
+        return ''
+    }
+
+    const [year, month] = currentMonth.yearMonth.split('-')
+
+    return `${year}年${Number(month)}月`
+})
+
+// 前の月へ
+const previousPage = () => {
+    if (currentPage.value > 1) {
+        currentPage.value--
+        pageInput.value = currentPage.value
+    }
+}
+
+// 次の月へ
+const nextPage = () => {
+    if (currentPage.value < totalPages.value) {
+        currentPage.value++
+        pageInput.value = currentPage.value
+    }
+}
+
 // データをグラフ用に変換
 const chartData = computed(() => ({
-    labels: stockPrices.value.map(price => formatDate(price.date)),
+    labels: displayedStockPrices.value.map(price => formatDate(price.date)),
 
     datasets: [
         {
@@ -224,6 +301,10 @@ const fetchStockPrices = async () => {
 
         stockPrices.value = await response.json()
 
+        // 新しく検索したら最初の月へ戻す
+        currentPage.value = 1
+        pageInput.value = 1
+
         if (stockPrices.value.length === 0) {
             errorMessage.value = '表示できるデータが存在しません'
         }
@@ -290,6 +371,13 @@ const fetchStockPrices = async () => {
             />
         </div>
 
+        <h2
+            v-if="displayedStockPrices.length > 0"
+            class="displayed-month"
+        >
+            {{ displayedYearMonth }}
+        </h2>
+
         <table 
             v-if="stockPrices.length > 0"
             class="price-table"    
@@ -307,7 +395,7 @@ const fetchStockPrices = async () => {
 
             <tbody>
                 <tr
-                    v-for="price in stockPrices"
+                    v-for="price in displayedStockPrices"
                     :key="price.date"
                 >
                     <td>{{ formatDate(price.date) }}</td>
@@ -319,6 +407,49 @@ const fetchStockPrices = async () => {
                 </tr>
             </tbody>
         </table>
+
+        <div
+            v-if="totalPages > 1"
+            class="price-pagination"
+        >
+            <button
+                class="page-button"
+                :disabled="currentPage === 1"
+                @click="previousPage"
+            >
+                前へ
+            </button>
+
+            <div class="page-jump">
+                <input
+                    v-model="pageInput"
+                    type="number"
+                    min="1"
+                    :max="totalPages"
+                    class="page-input"
+                    @keyup.enter="goToPage"
+                />
+
+                <span>
+                    / {{ totalPages }}
+                </span>
+
+                <button
+                    class="jump-button"
+                    @click="goToPage"
+                >
+                    移動
+                </button>
+            </div>
+
+            <button
+                class="page-button"
+                :disabled="currentPage === totalPages"
+                @click="nextPage"
+            >
+                次へ
+            </button>
+        </div>
         
         <div class="back-button-area">
             <RouterLink to="/" class="back-button">
@@ -451,5 +582,67 @@ const fetchStockPrices = async () => {
         margin: 0 0 10px;
         color: #555555;
         font-size: 15px;
+    }
+
+    .disabled-month {
+        margin: 0 0 15px;
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .price-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        margin: 0 0 50px;
+    }
+
+    .page-button {
+        padding: 10px 24px;
+        font-size: 16px;
+        font-weight: bold;
+        color: white;
+        background-color: #60bbdc;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .page-button:hover:not(:disabled) {
+        background-color: #2f9ca5;
+    }
+
+    .page-button:disabled {
+        background-color: #cccccc;
+        cursor: default;
+    }
+
+    .page-number {
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .page-jump {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 17px;
+    }
+
+    .page-input {
+        width:65px;
+        padding: 8px;
+        font-size: 17px;
+        text-align: center;
+    }
+
+    .jump-button {
+        padding: 9px 16px;
+        font-size: 16px;
+        background-color: white;
+        color: #2f9ca5;
+        border: 1px solid #2f9ca5;
+        border-radius: 6px;
     }
 </style>
