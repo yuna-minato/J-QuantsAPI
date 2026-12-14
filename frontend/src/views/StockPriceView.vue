@@ -288,7 +288,7 @@ const fetchStockPrices = async () => {
             }
 
         const url = 
-            'http://localhost:8080/api/stockPrices' +
+            '/api/stockPrices' +
             '?code=' + code +
             '&startDate=' + startDate.value +
             '&endDate=' + endDate.value

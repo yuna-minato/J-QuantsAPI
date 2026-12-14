@@ -11,7 +11,7 @@ const errorMessage = ref('')
 // 銘柄一覧を取得
 const fetchStocks = async () => {
   try {
-    const response = await fetch('http://localhost:8080/api/stocks')
+    const response = await fetch('/api/stocks')
 
     if (!response.ok) {
         throw new Error('銘柄一覧の取得に失敗しました')
